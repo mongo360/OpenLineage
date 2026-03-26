@@ -94,7 +94,7 @@ public class ArgumentParser {
               OpenLineageClientUtils.loadOpenLineageConfigFromEnvVars(
                   new TypeReference<SparkOpenLineageConfig>() {}));
     } catch (OpenLineageClientException e) {
-      log.info("Couldn't log config from file, will read it from SparkConf");
+      log.info("Couldn't log config from env vars, will read it from SparkConf");
       configFromFile = Optional.empty();
     }
     return configFromFile;

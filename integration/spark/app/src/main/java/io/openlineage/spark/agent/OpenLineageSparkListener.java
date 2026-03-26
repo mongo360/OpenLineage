@@ -374,6 +374,15 @@ public class OpenLineageSparkListener extends org.apache.spark.scheduler.SparkLi
     }
     try {
       SparkOpenLineageConfig config = ArgumentParser.parse(sparkConf);
+
+      // wqt add start
+      log.error("sparkConf details: {}", sparkConf.toString());
+      // wqt add end
+
+      // wqt add start
+      log.info("OpenLineage Configuration details: {}", config.toString());
+      // wqt add end
+
       // Needs to be done before initializing OpenLineageClient
       initializeMetrics(config);
       contextFactory = new ContextFactory(new EventEmitter(config, appName), meterRegistry, config);
