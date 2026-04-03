@@ -73,10 +73,32 @@ public class EventEmitter {
             .build();
     this.applicationJobName = applicationJobName;
     this.applicationRunId = UUIDUtils.generateNewUUID();
+
+    // wqt add start
+    log.info("wqt EventEmitter Create with RunId {}, JobName:{}, OverAppName:{}, PRunId {}, PJobName:{}",
+        this.applicationRunId, this.applicationJobName, this.overriddenAppName.orElse(""),
+        this.parentRunId.orElse(null), this.parentJobName.orElse(""));
+
+    this.jobNamespace = config.getNamespace();
+    this.parentJobName = Optional.ofNullable(config.getParentJobName());
+    this.parentJobNamespace = Optional.ofNullable(config.getParentJobNamespace());
+    this.parentRunId = convertToUUID(config.getParentRunId());
+    this.rootParentJobName = Optional.ofNullable(config.getRootParentJobName());
+    this.rootParentJobNamespace = Optional.ofNullable(config.getRootParentJobNamespace());
+    this.rootParentRunId = convertToUUID(config.getRootParentRunId());
+    this.overriddenAppName = Optional.ofNullable(config.getOverriddenAppName());
+    // wqt add end
   }
 
   public void emit(OpenLineage.RunEvent event) {
     try {
+      // filter middle event
+      if (event.getEventType() == OpenLineage.RunEvent.EventType.RUNNING ||
+          event.getEventType() == OpenLineage.RunEvent.EventType.OTHER) {
+        log.debug("emit filter event with type {}", event.getEventType());
+        return;
+      }
+
       this.client.emit(event);
       if (log.isDebugEnabled()) {
         log.debug(

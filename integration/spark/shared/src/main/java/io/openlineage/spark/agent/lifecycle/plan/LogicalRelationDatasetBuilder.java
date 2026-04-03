@@ -7,6 +7,7 @@ package io.openlineage.spark.agent.lifecycle.plan;
 
 import io.openlineage.client.OpenLineage;
 import io.openlineage.client.OpenLineage.InputStatisticsInputDatasetFacetBuilder;
+import io.openlineage.client.OpenLineageClientUtils;
 import io.openlineage.client.dataset.DatasetCompositeFacetsBuilder;
 import io.openlineage.client.utils.DatasetIdentifier;
 import io.openlineage.spark.agent.lifecycle.plan.handlers.ExtensionLineageRelationHandler;
@@ -109,13 +110,25 @@ public class LogicalRelationDatasetBuilder<D extends OpenLineage.Dataset>
   @Override
   public List<D> apply(SparkListenerEvent event, LogicalRelation logRel) {
     if (context.getSparkExtensionVisitorWrapper().isDefinedAt(logRel.relation())) {
+      // wqt add start
+      log.debug("wqt logical relation with ExtensionLineageRelationHandler");
+      // wqt add end
       return new ExtensionLineageRelationHandler<>(context, datasetFactory)
           .handleRelation(event, logRel);
     } else if (logRel.catalogTable() != null && logRel.catalogTable().isDefined()) {
+      // wqt add start
+      log.debug("wqt logical relation with handleCatalogTable");
+      // wqt add end
       return handleCatalogTable(logRel);
     } else if (logRel.relation() instanceof HadoopFsRelation) {
+      // wqt add start
+      log.debug("wqt logical relation with handleHadoopFsRelation");
+      // wqt add end
       return handleHadoopFsRelation(logRel);
     } else if (logRel.relation() instanceof JDBCRelation) {
+      // wqt add start
+      log.debug("wqt logical relation with JdbcRelationHandler");
+      // wqt add end
       return new JdbcRelationHandler<>(datasetFactory).handleRelation(logRel);
     }
     throw new IllegalArgumentException(
@@ -133,7 +146,9 @@ public class LogicalRelationDatasetBuilder<D extends OpenLineage.Dataset>
 
     DatasetIdentifier di =
         PathUtils.fromCatalogTable(catalogTable, context.getSparkSession().get());
-
+    // wqt add start
+    log.debug("wqt DatasetIdentifier fromCatalogTable: {}", OpenLineageClientUtils.toJson(di));
+    // wqt add end
     DatasetCompositeFacetsBuilder datasetFacetsBuilder =
         datasetFactory.createCompositeFacetBuilder();
     datasetFacetsBuilder

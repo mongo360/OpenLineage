@@ -6,6 +6,7 @@
 package io.openlineage.spark.agent;
 
 import static io.openlineage.spark.agent.util.ScalaConversionUtils.asJavaOptional;
+import static io.openlineage.spark.agent.util.SparkConfUtils.findSparkConfigKey;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
@@ -376,11 +377,21 @@ public class OpenLineageSparkListener extends org.apache.spark.scheduler.SparkLi
       return;
     }
     try {
+      // wqt add start
+      log.info("wqt appName:{}", appName);
+      log.info("wqt spark config check task_id:{}", sparkConf.get("spark.BUFFALO_ENV_TASK_DEF_ID", ""));
+      log.info("wqt spark config check action_id:{}", sparkConf.get("spark.BUFFALO_ENV_ACTION_DEF_ID", ""));
+      log.info("wqt spark config check PJobName:{}", sparkConf.get("spark.openlineage.parentJobName", ""));
+      // wqt add end
+
       SparkOpenLineageConfig config = ArgumentParser.parse(sparkConf);
       // Needs to be done before initializing OpenLineageClient
       initializeMetrics(config);
       contextFactory = new ContextFactory(new EventEmitter(config, appName), meterRegistry, config);
       circuitBreaker = new CircuitBreakerFactory(config.getCircuitBreaker()).build();
+      // wqt add start
+      log.info("wqt Current Spark OpenLineage Config: {}", config);
+      // wqt add end
     } catch (URISyntaxException e) {
       log.error("Unable to parse OpenLineage endpoint. Lineage events will not be collected", e);
     }

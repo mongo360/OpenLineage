@@ -31,6 +31,14 @@ class SparkApplicationNameApplicationJobNameProvider implements ApplicationJobNa
     if (openLineageContext.getSparkContext().isPresent()) {
       SparkContext sparkContext = openLineageContext.getSparkContext().get();
       String appName = sparkContext.appName();
+
+      // wqt add start for buffalo task name
+      // if (openLineageContext.getOpenLineageConfig().getAppName() != null) {
+      //  appName = openLineageContext.getOpenLineageConfig().getAppName();
+      //  log.info("wqt appName with OpenLineageConfig.appName={}", appName);
+      // }
+      // wqt add end for buffalo task name
+
       if (appName != null) {
         if (!appName.trim().isEmpty()) {
           log.debug("Using [spark.app.name property] for the application name.");

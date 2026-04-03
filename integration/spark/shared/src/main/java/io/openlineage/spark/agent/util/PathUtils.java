@@ -105,10 +105,21 @@ public class PathUtils {
     }
 
     if (symlinkDataset.isPresent()) {
-      locationDataset.withSymlink(
-          symlinkDataset.get().getName(),
-          symlinkDataset.get().getNamespace(),
-          DatasetIdentifier.SymlinkType.TABLE);
+      // wqt add start
+      // Replace name and namespace with hive table name
+
+      // locationDataset.withSymlink(
+      //    symlinkDataset.get().getName(),
+      //    symlinkDataset.get().getNamespace(),
+      //    DatasetIdentifier.SymlinkType.TABLE);
+      DatasetIdentifier fmtLocationDataset = new DatasetIdentifier(symlinkDataset.get().getName(), "Hive");
+      fmtLocationDataset.withSymlink(
+          locationDataset.getName(),
+          locationDataset.getNamespace(),
+          DatasetIdentifier.SymlinkType.LOCATION
+      );
+      return fmtLocationDataset;
+      // wqt add end
     }
 
     return locationDataset;

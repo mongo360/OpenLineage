@@ -31,12 +31,22 @@ public class JobNameBuilder {
 
   public static String build(OpenLineageContext context) {
     if (context.getJobName() != null) {
+      // wqt add start
+      log.debug("wqt Job name already set, skipping build: {}", context.getJobName());
+      // wqt add end
       return context.getJobName();
     }
 
+    // wqt add start
+    log.debug("wqt Job name already set, applicationJobNameResolver.jobname {}", applicationJobNameResolver.getJobName(context));
+    // wqt add end
     Optional<SparkConf> sparkConf = context.getSparkContext().map(SparkContext::getConf);
     Naming.Spark.SparkBuilder jobNameBuilder =
         Naming.Spark.builder().appName(applicationJobNameResolver.getJobName(context));
+
+    // wqt add start
+    log.debug("wqt Job name already set, sparkNodeName {}", sparkNodeName(context));
+    // wqt add end
 
     sparkNodeName(context)
         .ifPresent(
@@ -48,6 +58,10 @@ public class JobNameBuilder {
         && !context.getOpenLineageConfig().getJobName().getAppendDatasetName()) {
       // no need to append output dataset name
       jobName = jobNameBuilder.build().getName();
+
+      // wqt add start
+      log.debug("wqt Job name no need append output {}", jobName);
+      // wqt add end
     } else {
       // append output dataset as job suffix
       jobNameBuilder.table(
@@ -59,6 +73,9 @@ public class JobNameBuilder {
       if (sparkConf.isPresent() && DatabricksUtils.isRunOnDatabricksPlatform(sparkConf.get())) {
         jobName = prettifyDatabricksJobName(sparkConf.get(), jobName);
       }
+      // wqt add start
+      log.debug("wqt Job name append output {}", jobName);
+      // wqt add end
     }
 
     context.setJobName(jobName);

@@ -24,6 +24,7 @@ import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.spark.SparkConf;
+import scala.Option;
 import scala.Tuple2;
 
 @Slf4j
@@ -82,6 +83,13 @@ public class ArgumentParser {
     }
 
     extractSparkSpecificConfigEntriesFromSparkConf(conf, targetConfig);
+
+    // wqt add start
+    // add namespace for buffalo spark job
+    if (targetConfig.getNamespace().equals(SparkOpenLineageConfig.DEFAULT_NAMESPACE)) {
+      targetConfig.setNamespace("buffalo");
+    }
+    // wqt add end
     return targetConfig;
   }
 
@@ -115,6 +123,11 @@ public class ArgumentParser {
 
   private static void extractSparkSpecificConfigEntriesFromSparkConf(
       SparkConf conf, SparkOpenLineageConfig config) {
+    // wqt add start
+    log.info("wqt extractSparkSpecificConfigEntriesFromSparkConf PJobName:{}",
+        findSparkConfigKey(conf, SPARK_CONF_PARENT_JOB_NAME).orElse(""));
+    // wqt add end
+
     findSparkConfigKey(conf, SPARK_CONF_APP_NAME)
         .filter(str -> !str.isEmpty())
         .ifPresent(config::setOverriddenAppName);
@@ -132,6 +145,17 @@ public class ArgumentParser {
     findSparkConfigKey(conf, SPARK_CONF_JOB_NAME_REPLACE_DOT_WITH_UNDERSCORE)
         .map(Boolean::valueOf)
         .ifPresent(v -> config.getJobName().setReplaceDotWithUnderscore(v));
+
+    // wqt add start use buffalo task as appName
+    Optional<String> optTaskId = findSparkConfigKey(conf, "spark.BUFFALO_ENV_TASK_DEF_ID");
+    if (optTaskId.isPresent()) {
+      String appName = optTaskId.get()
+          + "_" + findSparkConfigKey(conf, "spark.BUFFALO_ENV_ACTION_DEF_ID").orElse("0")
+          + "_" + findSparkConfigKey(conf, "spark.BUFFALO_ENV_ACTION_NAME").orElse("null");
+      config.setOverriddenAppName(appName);
+      log.info("JobName use buffalo task name {} instead of spark.app.name, appName={}", appName);
+    }
+    // wqt add end
   }
 
   /**

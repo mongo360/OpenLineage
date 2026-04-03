@@ -8,6 +8,8 @@ package io.openlineage.spark.agent.lifecycle;
 import static io.openlineage.client.OpenLineageClientUtils.mergeFacets;
 import static io.openlineage.spark.agent.util.ScalaConversionUtils.toScalaFn;
 
+import io.openlineage.client.OpenLineageClientUtils;
+
 import io.openlineage.client.OpenLineage;
 import io.openlineage.client.OpenLineage.DatasetFacet;
 import io.openlineage.client.OpenLineage.DatasetFacets;
@@ -201,6 +203,9 @@ class OpenLineageRunEventBuilder {
             () -> buildJobFacets(nodes, jobFacetBuilders, context.getJobFacetsBuilder()));
     List<InputDataset> inputDatasets =
         timeouter.timeoutInputDatasets(() -> buildInputDatasets(nodes));
+    // wqt add start
+    log.debug("inputDatasets:{}", inputDatasets);
+    // wqt add end
     openLineageContext.getLineageRunStatus().capturedInputs(inputDatasets.size());
     List<OutputDataset> outputDatasets =
         timeouter.timeoutOutputDatasets(() -> buildOutputDatasets(nodes));
@@ -246,6 +251,9 @@ class OpenLineageRunEventBuilder {
           "Visiting query plan {} with input dataset builders {}",
           openLineageContext.getQueryExecution(),
           inputDatasetBuilders);
+      for (Object builder : inputDatasetBuilders) {
+        log.debug("wqt inputDataset Builder Class: " + builder.getClass().getName());
+      }
     }
 
     Function1<LogicalPlan, Collection<InputDataset>> inputVisitor =
@@ -267,6 +275,11 @@ class OpenLineageRunEventBuilder {
     OpenLineage openLineage = openLineageContext.getOpenLineage();
     openLineageContext.getVisitedNodes().clearVisitedNodes();
     if (!datasets.isEmpty()) {
+      // wqt add start
+      datasets.forEach(ds -> {
+        log.debug("wqt ds:{}", OpenLineageClientUtils.toJson(ds));
+      });
+      // wqt add end
       Map<String, InputDatasetFacet> inputFacetsMap = new HashMap<>();
       nodes.forEach(
           event -> inputDatasetFacetBuilders.forEach(fn -> fn.accept(event, inputFacetsMap::put)));
@@ -440,6 +453,10 @@ class OpenLineageRunEventBuilder {
         && context.getApplicationParentRunFacet() != null) {
       FacetUtils.attachSmartDebugFacet(openLineageContext, runFacetsBuilder);
     }
+
+    // wqt add start
+    log.info("wqt buildRunFacets parent:{}", OpenLineageClientUtils.toJson(context.getApplicationParentRunFacet()));
+    // wqt add end
 
     openLineageContext
         .getQueryExecution()
