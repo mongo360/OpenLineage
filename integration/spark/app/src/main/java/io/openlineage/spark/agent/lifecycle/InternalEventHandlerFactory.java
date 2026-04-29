@@ -220,6 +220,8 @@ class InternalEventHandlerFactory implements OpenLineageEventHandlerFactory {
 
     listBuilder.add(new OwnershipJobFacetBuilder(context));
     listBuilder.add(new TagsJobFacetBuilder(context));
+    // wqt add buffalo job info
+    listBuilder.add(new BuffaloJobInfoFacetBuilder(context));
     return listBuilder.build();
   }
 

@@ -8,7 +8,12 @@ package io.openlineage.spark.agent.util;
 import io.openlineage.client.utils.DatasetIdentifier;
 import io.openlineage.client.utils.filesystem.FilesystemDatasetUtils;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.hadoop.conf.Configuration;
@@ -26,11 +31,47 @@ public class PathUtils {
   private static final String DEFAULT_DB = "default";
   public static final String GLUE_TABLE_PREFIX = "table/";
 
+  private static final Pattern MASK_PATTERN = Pattern.compile(
+      "(^\\*$|[a-z]+=[^,\\s]+|\\d{4}-\\d{2}-\\d{2}|^\\d+$|part-\\d+[^\\s]+)"
+  );
+
+  private static String dataMaskingReplacer(String part) {
+    Matcher matcher = MASK_PATTERN.matcher(part);
+    StringBuffer sb = new StringBuffer();
+
+    while (matcher.find()) {
+      // 在你的逻辑中，匹配到的模式都会被置空
+      matcher.appendReplacement(sb, "");
+    }
+    matcher.appendTail(sb);
+    return sb.toString();
+  }
+
   public static DatasetIdentifier fromPath(Path path) {
-    return fromURI(path.toUri());
+    // wqt add start
+    log.info("wqt fromPath path:{}", path.toString());
+    // wqt add end
+    String strPath = path.toString();
+    List<String> nodes = new ArrayList<>(Arrays.asList(strPath.split("/")));
+    if (nodes.size() < 5 || !"user".equals(nodes.get(3))) {
+      log.debug("invalid input path: {}", strPath);
+      return fromURI(path.toUri());
+    }
+
+    for (int i = nodes.size() - 1; i >= 4; i--) {
+      String result = dataMaskingReplacer(nodes.get(i));
+      if (result.isEmpty()) {
+        nodes.remove(i);
+      }
+    }
+    Path fmtPath = new Path(String.join("/", nodes));
+    return fromURI(fmtPath.toUri());
   }
 
   public static DatasetIdentifier fromURI(URI location) {
+    // wqt add start
+    log.info("wqt fromURI uri:{}", location.toString());
+    // wqt add end
     return FilesystemDatasetUtils.fromLocation(location);
   }
 
@@ -118,6 +159,7 @@ public class PathUtils {
           locationDataset.getNamespace(),
           DatasetIdentifier.SymlinkType.LOCATION
       );
+      log.info("wqt fmtLocationDataset name{}", fmtLocationDataset.getName());
       return fmtLocationDataset;
       // wqt add end
     }
@@ -130,6 +172,9 @@ public class PathUtils {
   }
 
   public static Path reconstructDefaultLocation(String warehouse, String[] namespace, String name) {
+    // wqt add start
+    log.info("wqt reconstructDefaultLocation name:{}", name);
+    // wqt add end
     String database = null;
     if (namespace.length == 1) {
       // {"database"}

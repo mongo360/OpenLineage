@@ -95,7 +95,22 @@ public class EventEmitter {
       // filter middle event
       if (event.getEventType() == OpenLineage.RunEvent.EventType.RUNNING ||
           event.getEventType() == OpenLineage.RunEvent.EventType.OTHER) {
-        log.debug("emit filter event with type {}", event.getEventType());
+        if (log.isDebugEnabled()) {
+          log.debug(
+              "emit filter event with type {} info: {}",
+              event.getEventType(),
+              OpenLineageClientUtils.toJson(event));
+        }
+        return;
+      }
+
+      // filter non outputs event
+      if (event.getOutputs() == null || event.getOutputs().isEmpty()) {
+        if (log.isDebugEnabled()) {
+          log.debug(
+              "emit filter non outputs event: {}",
+              OpenLineageClientUtils.toJson(event));
+        }
         return;
       }
 

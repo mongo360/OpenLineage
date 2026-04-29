@@ -194,18 +194,27 @@ class OpenLineageRunEventBuilder {
   }
 
   RunEvent buildRun(OpenLineageRunEventContext context) {
+    // wqt add start
+    log.debug("wqt buildRun start");
+    // wqt add end
+
     OpenLineage openLineage = openLineageContext.getOpenLineage();
     List<Object> nodes = context.loadNodes(stageMap, jobMap);
     UUID runId = context.getOverwriteRunId().orElse(openLineageContext.getRunUuid());
+
+    // wqt add start
+    if (log.isDebugEnabled()) {
+      for (Object event : nodes) {
+        log.debug("wqt buildRun event node: {}", event.getClass().getName());
+      }
+    }
+    // wqt add end
 
     OpenLineage.JobFacets jobFacets =
         timeouter.timeoutJobFacets(
             () -> buildJobFacets(nodes, jobFacetBuilders, context.getJobFacetsBuilder()));
     List<InputDataset> inputDatasets =
         timeouter.timeoutInputDatasets(() -> buildInputDatasets(nodes));
-    // wqt add start
-    log.debug("inputDatasets:{}", inputDatasets);
-    // wqt add end
     openLineageContext.getLineageRunStatus().capturedInputs(inputDatasets.size());
     List<OutputDataset> outputDatasets =
         timeouter.timeoutOutputDatasets(() -> buildOutputDatasets(nodes));
@@ -469,6 +478,14 @@ class OpenLineageRunEventBuilder {
                     .record(() -> unknownEntryFacetListener.build(qe.optimizedPlan())))
         .ifPresent(facet -> runFacetsBuilder.put("spark_unknown", facet));
     unknownEntryFacetListener.clear();
+
+    // wqt add start
+    if (log.isDebugEnabled()) {
+      for (Object builder : runFacetBuilders) {
+        log.debug("run facet builder: {}", builder.getClass().getName());
+      }
+    }
+    // wqt add end
 
     nodes.forEach(
         event ->

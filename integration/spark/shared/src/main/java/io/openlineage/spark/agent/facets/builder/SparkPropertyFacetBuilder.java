@@ -55,6 +55,9 @@ public class SparkPropertyFacetBuilder
   @Override
   protected void build(
       SparkListenerEvent event, BiConsumer<String, ? super SparkPropertyFacet> consumer) {
+    // wqt add start
+    log.debug("wqt SparkPropertyFacetBuilder build");
+    // wqt add end
     consumer.accept("spark_properties", buildFacet(event));
   }
 

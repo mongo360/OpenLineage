@@ -50,7 +50,7 @@ public class ContextFactory {
         OpenLineageContext.builder()
             .sparkContext(sparkContext)
             .applicationUuid(this.openLineageEventEmitter.getApplicationRunId())
-            .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI))
+            .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI_BAFFALO))
             .customEnvironmentVariables(
                 this.openLineageEventEmitter
                     .getCustomEnvironmentVariables()
@@ -70,7 +70,7 @@ public class ContextFactory {
     OpenLineageContext olContext =
         OpenLineageContext.builder()
             .sparkContext(SparkContext$.MODULE$.getActive().getOrElse(() -> null))
-            .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI))
+            .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI_BAFFALO))
             .customEnvironmentVariables(
                 this.openLineageEventEmitter
                     .getCustomEnvironmentVariables()
@@ -98,7 +98,7 @@ public class ContextFactory {
         OpenLineageContext.builder()
             .sparkSession(sparkSession)
             .sparkContext(sparkSession.sparkContext())
-            .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI))
+            .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI_BAFFALO))
             .queryExecution(queryExecution)
             .customEnvironmentVariables(
                 this.openLineageEventEmitter
@@ -126,7 +126,7 @@ public class ContextFactory {
                   OpenLineageContext.builder()
                       .sparkSession(sparkSession)
                       .sparkContext(sparkSession.sparkContext())
-                      .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI))
+                      .openLineage(new OpenLineage(Versions.OPEN_LINEAGE_PRODUCER_URI_BAFFALO))
                       .queryExecution(queryExecution)
                       .customEnvironmentVariables(
                           this.openLineageEventEmitter

@@ -25,7 +25,7 @@ ext {
     scalaFmt = scala.replace(".", "")
 }
 
-final def archiveBaseName = "openlineage-spark_${scala}"
+final def archiveBaseName = "openlineage-spark_jd_${scala}"
 final def activeRuntimeElementsConfiguration = "scala${scalaFmt}RuntimeElements"
 
 dependencies {
